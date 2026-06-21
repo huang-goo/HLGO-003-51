@@ -19,10 +19,26 @@ public class AnomalyDetector {
     protected ShingleBuilder shingleBuilder;
     protected double[] pointBuffer;
     protected double[] shingleBuffer;
+    protected String detectorName;
 
     public AnomalyDetector(ParameterTool parameter, Function<RandomCutForest, LineTransformer> algorithmInitializer) {
     	this.parameter = parameter;
         this.algorithmInitializer = algorithmInitializer;
+    }
+
+    public void setDetectorName(String detectorName) {
+        this.detectorName = detectorName;
+    }
+
+    protected String buildParameterSnapshot() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("RcfShingleSize=").append(parameter.get("RcfShingleSize", "1"));
+        sb.append(", RcfShingleCyclic=").append(parameter.get("RcfShingleCyclic", "false"));
+        sb.append(", RcfNumberOfTrees=").append(parameter.get("RcfNumberOfTrees", "50"));
+        sb.append(", RcfSampleSize=").append(parameter.get("RcfSampleSize", "8192"));
+        sb.append(", RcfLambda=").append(parameter.get("RcfLambda", "0.00001220703125"));
+        sb.append(", RcfRandomSeed=").append(parameter.get("RcfRandomSeed", "42"));
+        return sb.toString();
     }
   
     public List<String> run(Double[] values) {
@@ -52,9 +68,16 @@ public class AnomalyDetector {
    
     protected List<String> processLine(Double[] values) {
         if (values.length != pointBuffer.length) {
-            throw new IllegalArgumentException(
-                    String.format("Wrong number of values. Exected %d but found %d.",
-                            pointBuffer.length, values.length));
+            StringBuilder msg = new StringBuilder();
+            msg.append("Wrong number of values. ");
+            if (detectorName != null) {
+                msg.append("DetectorName=").append(detectorName).append(", ");
+            }
+            msg.append("Expected dimensions: ").append(pointBuffer.length);
+            msg.append(", Actual dimensions: ").append(values.length);
+            msg.append(", Shingle size: ").append(shingleBuffer != null ? shingleBuffer.length : "N/A");
+            msg.append(" | Parameters: {").append(buildParameterSnapshot()).append("}");
+            throw new IllegalArgumentException(msg.toString());
         }
 
         addPoint(values);

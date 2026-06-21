@@ -41,8 +41,11 @@ public class AnomalyJsonToStringPayloadFn extends RichMapFunction<String, String
 	@Override
 	public void open(Configuration parameters) throws Exception {
 		overallAnomalyRunner1 = new StreamingJob(parameter);
+		overallAnomalyRunner1.setDetectorName("SAMPLED_REACTOR_FEED_STREAM6");
 		overallAnomalyRunner2 = new StreamingJob(parameter);
+		overallAnomalyRunner2.setDetectorName("SAMPLED_PURGE_GAS_ANALYSIS_STREAM9");
 		overallAnomalyRunner3 = new StreamingJob(parameter);
+		overallAnomalyRunner3.setDetectorName("SAMPLED_PRODUCT_ANALYSIS_STREAM11");
 		super.open(parameters);
 	}
 
